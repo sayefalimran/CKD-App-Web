@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CKD Self‑Management App – Track meds, sleep & fluids</title>
+  <meta name="description" content="A friendly daily companion for chronic kidney disease—track medications, appointments, sleep, and fluids; stay organized with reminders and simple insights." />
+  <meta property="og:title" content="CKD Self‑Management App" />
+  <meta property="og:description" content="Track medications, appointments, sleep, and fluids with simple daily tools for CKD management." />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root {
+      --primary-blue: #1e40af;
+      --sky-blue: #0ea5e9;
+      --light-sky: #e0f2fe;
+      --lighter-sky: #f0f9ff;
+      --dark-blue: #0c4a6e;
+      --text-dark: #0f172a;
+      --text-gray: #475569;
+      --white: #ffffff;
+      --success: #10b981;
+      --error: #ef4444;
+      --border: #cbd5e1;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    /* Base */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.7;
+      color: var(--text-dark);
+      background: var(--white);
+      font-size: 18px;
+    }
+    a { color: inherit; }
+    img { max-width: 100%; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .section { padding: 80px 0; }
+    .section.alt { background: var(--lighter-sky); }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header h2 { font-size: 36px; color: var(--dark-blue); margin-bottom: .25rem; }
+    .muted { color: var(--text-gray); }
+
+    /* Header */
+    header {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: var(--white);
+      box-shadow: 0 2px 4px var(--shadow);
+      z-index: 1000;
+    }
+    nav.container { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; gap: 1rem; }
+    .logo { font-size: 24px; font-weight: 800; color: var(--primary-blue); text-decoration: none; white-space: nowrap; }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+    .nav-links a { color: var(--text-dark); text-decoration: none; font-size: 16px; }
+    .nav-links a:hover { color: var(--sky-blue); }
+    .mobile-menu { display: none; background: none; border: 0; font-size: 24px; color: var(--primary-blue); cursor: pointer; }
+
+    /* Buttons */
+    .btn { display: inline-block; padding: 12px 28px; font-size: 18px; font-weight: 600; border-radius: 10px; border: none; cursor: pointer; text-decoration: none; min-height: 48px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary-blue), var(--sky-blue)); color: var(--white); box-shadow: 0 4px 6px var(--shadow); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 12px var(--shadow); }
+    .btn-secondary { background: var(--white); color: var(--primary-blue); border: 2px solid var(--primary-blue); }
+    .btn-secondary:hover { background: var(--light-sky); }
+
+    /* Hero */
+    .hero { background: linear-gradient(135deg, var(--lighter-sky), var(--light-sky)); padding: 120px 0 80px; margin-top: 70px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .hero h1 { font-size: clamp(32px, 5vw, 48px); color: var(--dark-blue); line-height: 1.15; margin: 0 0 1rem; }
+    .hero p { font-size: 20px; color: var(--text-gray); margin: 0 0 1.5rem; }
+    .trust-bar { display: flex; align-items: center; gap: 10px; margin-top: 1.5rem; padding: 1rem; background: var(--white); border-radius: 10px; box-shadow: 0 2px 4px var(--shadow); }
+    .trust-icon { font-size: 22px; color: var(--success); }
+    .preview-screen { min-width: 280px; height: 500px; background: var(--white); border-radius: 20px; box-shadow: 0 10px 30px var(--shadow); padding: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .screen-label { font-weight: 700; color: var(--primary-blue); margin-top: 1rem; }
+
+    /* Features */
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+    .feature-card { padding: 1.5rem; background: var(--white); border: 2px solid var(--border); border-radius: 14px; transition: all .25s ease; cursor: default; }
+    .feature-card:hover { transform: translateY(-4px); border-color: var(--sky-blue); box-shadow: 0 8px 16px var(--shadow); }
+    .feature-icon { width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, var(--primary-blue), var(--sky-blue)); color: var(--white); font-size: 28px; margin-bottom: .75rem; }
+    .feature-card h3 { margin: 0 0 .5rem; font-size: 20px; color: var(--dark-blue); }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; margin-top: 2rem; }
+    .step { text-align: center; }
+    .step-number { width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--primary-blue), var(--sky-blue)); }
+
+    /* Preview carousel */
+    .preview-carousel { display: flex; gap: 1.25rem; overflow-x: auto; padding: 1rem 0; scroll-snap-type: x mandatory; }
+    .preview-carousel .preview-screen { scroll-snap-align: center; }
+
+    /* Download */
+    .download-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    .download-card { background: var(--white); padding: 1.5rem; border-radius: 14px; box-shadow: 0 4px 8px var(--shadow); text-align: center; }
+    .download-card .platform-icon { font-size: 42px; margin-bottom: .5rem; }
+    .qr { width: 150px; height: 150px; margin: 1rem auto; background: var(--lighter-sky); border: 2px solid var(--border); border-radius: 8px; display: grid; place-items: center; color: var(--text-gray); }
+    .coming-soon { opacity: .7; }
+
+    /* FAQ */
+    details.faq { margin: 0 0 1rem; padding: 1rem 1.25rem; background: var(--lighter-sky); border-radius: 10px; }
+    details.faq summary { cursor: pointer; font-weight: 700; font-size: 18px; }
+
+    /* Roadmap */
+    .whats-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; max-width: 900px; margin: 0 auto; text-align: center; }
+
+    /* CTA */
+    .final-cta { background: linear-gradient(135deg, var(--primary-blue), var(--sky-blue)); color: #fff; text-align: center; padding: 80px 0; }
+
+    /* Footer */
+    footer { background: var(--dark-blue); color: #fff; padding: 3rem 0 2rem; }
+    .footer-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
+    .footer-section h4 { margin: 0 0 .75rem; color: var(--light-sky); }
+    .footer-section a { color: #fff; text-decoration: none; display: block; margin: .25rem 0; }
+    .footer-bottom { text-align: center; border-top: 1px solid rgba(255,255,255,.2); color: var(--light-sky); padding-top: 1.25rem; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 2000; align-items: center; justify-content: center; }
+    .modal.active { display: flex; }
+    .modal-content { background: #fff; border-radius: 16px; padding: 2rem; width: 90%; max-width: 520px; max-height: 90vh; overflow: auto; animation: slideUp .25s ease; }
+    @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .modal-header h2 { margin: 0; color: var(--dark-blue); }
+    .close-modal { background: none; border: none; font-size: 28px; color: var(--text-gray); cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; }
+
+    .form-group { margin: 1rem 0; }
+    .form-group label { display: block; margin-bottom: .4rem; font-weight: 700; font-size: 15px; }
+    .form-control { width: 100%; padding: 12px; font-size: 16px; border: 2px solid var(--border); border-radius: 8px; }
+    .form-control:focus { outline: none; border-color: var(--sky-blue); box-shadow: 0 0 0 3px rgba(14,165,233,.12); }
+    .checkbox { display: flex; gap: .6rem; align-items: flex-start; margin: .6rem 0; }
+    .checkbox input { width: 20px; height: 20px; margin-top: 2px; }
+
+    .otp-container { display: flex; gap: .6rem; justify-content: center; margin: 1.25rem 0; }
+    .otp-input { width: 48px; height: 56px; font-size: 24px; text-align: center; border: 2px solid var(--border); border-radius: 8px; }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 20px; right: 20px; padding: 1rem 1.25rem; background: #fff; border-left: 4px solid var(--success); border-radius: 10px; box-shadow: 0 4px 12px var(--shadow); display: none; gap: .75rem; min-width: 280px; z-index: 3000; }
+    .toast.show { display: flex; }
+    .toast.error { border-left-color: var(--error); }
+
+    /* Utilities */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .hero .actions { justify-content: center; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff; box-shadow: 0 4px 6px var(--shadow); flex-direction: column; padding: 1rem; }
+      .nav-links.active { display: flex; }
+      .mobile-menu { display: block; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+
+  <!-- Header -->
+  <header>
+    <nav class="container" aria-label="Primary">
+      <a class="logo" href="#">CKD Self‑Management</a>
+      <button class="mobile-menu" aria-label="Toggle menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#download">Download</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a class="btn btn-primary" href="#" onclick="openModal('signup')">Join Now</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Everyday support for Chronic Kidney Disease</h1>
+          <p>Track meds, appointments, sleep and fluids—stay on top of CKD with simple daily tools.</p>
+          <div class="actions" style="display:flex; gap: .75rem; flex-wrap: wrap;">
+            <a class="btn btn-primary" href="#" onclick="openModal('signup')">Create your account</a>
+            <a class="btn btn-secondary" href="#how-it-works">See how it works</a>
+          </div>
+          <div class="trust-bar" aria-label="Trust">
+            <span class="trust-icon" aria-hidden="true">✓</span>
+            <span>Built by a university team in collaboration with clinicians</span>
+          </div>
+        </div>
+        <div aria-hidden="true">
+          <div class="preview-screen">
+            <div style="padding: 20px; width: 100%;">
+              <div style="background: var(--light-sky); height: 60px; border-radius: 8px; margin-bottom: 1rem;"></div>
+              <div style="background: var(--lighter-sky); height: 100px; border-radius: 8px; margin-bottom: 1rem;"></div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="background: var(--light-sky); height: 80px; border-radius: 8px;"></div>
+                <div style="background: var(--light-sky); height: 80px; border-radius: 8px;"></div>
+              </div>
+            </div>
+            <span class="screen-label">Dashboard View</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Everything you need to manage CKD daily</h2>
+          <p class="muted">Simple, accessible tools designed with you in mind</p>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">💊</div>
+            <h3>Medication Reminders</h3>
+            <p class="muted">Never miss a dose—set medication schedules and get reminders.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📅</div>
+            <h3>Appointment Scheduling</h3>
+            <p class="muted">Keep appointments organized and get notified ahead of time.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">😴</div>
+            <h3>Sleep Tracking</h3>
+            <p class="muted">Log your sleep and see weekly summaries to spot patterns.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💧</div>
+            <h3>Fluid Intake Tracking</h3>
+            <p class="muted">Track daily fluids and view your progress over time.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">👤</div>
+            <h3>Profile & Contacts</h3>
+            <p class="muted">Store your profile, emergency contacts, and doctor info in one place.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Health App Sync</h3>
+            <p class="muted">Connect Apple Health and MyFitnessPal to bring key data together.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Getting started is easy</h2>
+          <p class="muted">Set up in minutes and start tracking today</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <h3>Create your account</h3>
+            <p class="muted">Sign up with email or phone. Confirm via OTP to secure your profile.</p>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <h3>Personalize</h3>
+            <p class="muted">Set medications, appointment reminders, daily fluid goal, sleep schedule, and contacts.</p>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <h3>Use it daily</h3>
+            <p class="muted">Log sleep and fluids, check reminders, and optionally sync health data.</p>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top: 2rem; padding: 1.25rem; background: var(--lighter-sky); border-radius: 12px;">
+          <p style="font-size: 18px; color: var(--dark-blue);"><strong>Designed for everyone:</strong> Large buttons, readable type, high contrast</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Preview -->
+    <section class="section alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>See the app in action</h2>
+          <p class="muted">Clean, simple interfaces that make daily tracking effortless</p>
+        </div>
+        <div class="preview-carousel" aria-label="App preview carousel">
+          <div class="preview-screen">
+            <div style="width:100%; padding: 20px;">
+              <div style="background: var(--primary-blue); color: #fff; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align:center;">Login</div>
+              <div style="background: var(--lighter-sky); height: 60px; border-radius: 8px; margin-bottom: 1rem;"></div>
+              <div style="background: var(--lighter-sky); height: 60px; border-radius: 8px; margin-bottom: 1rem;"></div>
+              <div style="background: var(--sky-blue); color: #fff; padding: 1rem; border-radius: 8px; text-align:center;">Sign In</div>
+            </div>
+            <span class="screen-label">Login Screen</span>
+          </div>
+          <div class="preview-screen">
+            <div style="width:100%; padding: 20px;">
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div style="background: var(--light-sky); height: 100px; border-radius: 8px;"></div>
+                <div style="background: var(--light-sky); height: 100px; border-radius: 8px;"></div>
+              </div>
+              <div style="background: linear-gradient(135deg, var(--primary-blue), var(--sky-blue)); height: 120px; border-radius: 8px; margin-bottom: 1rem;"></div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="background: var(--lighter-sky); height: 60px; border-radius: 8px;"></div>
+                <div style="background: var(--lighter-sky); height: 60px; border-radius: 8px;"></div>
+              </div>
+            </div>
+            <span class="screen-label">Dashboard</span>
+          </div>
+          <div class="preview-screen">
+            <div style="width:100%; padding: 20px;">
+              <div style="background: var(--primary-blue); color:#fff; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align:center;">Medications</div>
+              <div style="background: var(--lighter-sky); padding: 1rem; border-radius: 8px; margin-bottom: .5rem;">Med 1 — 9:00 AM</div>
+              <div style="background: var(--lighter-sky); padding: 1rem; border-radius: 8px; margin-bottom: .5rem;">Med 2 — 2:00 PM</div>
+              <div style="background: var(--lighter-sky); padding: 1rem; border-radius: 8px; margin-bottom: .5rem;">Med 3 — 8:00 PM</div>
+              <div style="background: var(--sky-blue); color:#fff; padding: 1rem; border-radius: 8px; text-align:center; margin-top: .75rem;">+ Add Medication</div>
+            </div>
+            <span class="screen-label">Medications</span>
+          </div>
+          <div class="preview-screen">
+            <div style="width:100%; padding: 20px;">
+              <div style="background: var(--primary-blue); color:#fff; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align:center;">Sleep Tracker</div>
+              <div style="background: var(--light-sky); height: 150px; border-radius: 8px; margin-bottom: 1rem;"></div>
+              <div style="background: var(--lighter-sky); padding: 1rem; border-radius: 8px; text-align:center;">Weekly Average: 7.5 hours</div>
+            </div>
+            <span class="screen-label">Sleep Tracking</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section id="download" class="section alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Download the app</h2>
+          <p class="muted">Available for Android now, iOS coming soon</p>
+        </div>
+        <div class="download-grid">
+          <div class="download-card">
+            <div class="platform-icon">🤖</div>
+            <h3>Android</h3>
+            <p class="muted">Download APK directly</p>
+            <div class="qr">QR Code</div>
+            <a class="btn btn-primary" href="#" style="margin-top: .5rem;">Download APK</a>
+            <p class="muted" style="font-size: 14px; margin-top: .5rem;">Checksum: SHA256</p>
+          </div>
+          <div class="download-card coming-soon">
+            <div class="platform-icon">🍎</div>
+            <h3>iOS</h3>
+            <p class="muted">Coming soon</p>
+            <div class="qr">Coming soon</div>
+            <button class="btn btn-secondary" disabled style="margin-top: .5rem; opacity: .6;">Coming Soon</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div style="max-width: 800px; margin: 0 auto;">
+          <details class="faq">
+            <summary>Is this medical advice?</summary>
+            <p class="muted">No. This app supports day-to-day management and adherence and does not provide diagnoses or treatment decisions.</p>
+          </details>
+          <details class="faq">
+            <summary>What data do you collect?</summary>
+            <p class="muted">Basic profile, health logs you provide, and (optionally) marketing contact info; all protected via Supabase authentication.</p>
+          </details>
+          <details class="faq">
+            <summary>Can I stop marketing messages?</summary>
+            <p class="muted">Yes—manage preferences any time at /preferences; every email/SMS has an opt-out link or STOP keyword.</p>
+          </details>
+          <details class="faq">
+            <summary>Is my data secure?</summary>
+            <p class="muted">Yes. We use secure sign-in with OTP verification and all data is encrypted and protected.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap / What's next -->
+    <section class="section alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>What's Next</h2>
+          <p class="muted">Features in development</p>
+        </div>
+        <div class="whats-next">
+          <div>
+            <div style="font-size:36px; margin-bottom:.25rem;">📊</div>
+            <h3 style="color: var(--dark-blue); margin:.25rem 0;">Well‑being Tracker</h3>
+            <p class="muted">Track symptoms and mood</p>
+          </div>
+          <div>
+            <div style="font-size:36px; margin-bottom:.25rem;">🌤️</div>
+            <h3 style="color: var(--dark-blue); margin:.25rem 0;">Weather Widget</h3>
+            <p class="muted">Weather‑aware health tips</p>
+          </div>
+          <div>
+            <div style="font-size:36px; margin-bottom:.25rem;">✅</div>
+            <h3 style="color: var(--dark-blue); margin:.25rem 0;">Task List</h3>
+            <p class="muted">Manage daily health tasks</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+      <div class="container">
+        <h2 style="font-size: 36px; margin: 0 0 1rem;">Ready to take control of your CKD management?</h2>
+        <p style="font-size: 20px; margin: 0 0 1.5rem; opacity: .95;">Start free • Takes 1–2 minutes • No payment needed</p>
+        <a class="btn btn-secondary" href="#" onclick="openModal('signup')" style="padding: 14px 40px; font-size: 20px;">Create your account</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#download">Download</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer-section">
+          <h4>For Users</h4>
+          <a href="#">Patients</a>
+          <a href="#">Caregivers</a>
+          <a href="#">Clinicians</a>
+          <a href="#">Resources</a>
+        </div>
+        <div class="footer-section">
+          <h4>Legal</h4>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Marketing Preferences</a>
+          <a href="#">Contact</a>
+        </div>
+        <div class="footer-section">
+          <h4>Security</h4>
+          <p class="muted" style="line-height:1.6">Secure sign‑in with OTP. Your choices for email and text updates are always in your control.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> CKD Self‑Management App. Built by a university team in collaboration with clinicians.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sign Up Modal -->
+  <div id="signupModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="signupTitle">Create your account</h2>
+        <button class="close-modal" aria-label="Close" onclick="closeModal('signup')">&times;</button>
+      </div>
+      <form id="signupForm" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label for="fullName">Full name</label>
+          <input id="fullName" class="form-control" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="contactMethod">Contact method</label>
+          <select id="contactMethod" class="form-control" onchange="toggleContactInput()">
+            <option value="email">Email</option>
+            <option value="phone">Phone</option>
+          </select>
+        </div>
+        <div id="emailGroup" class="form-group">
+          <label for="email">Email address</label>
+          <input id="email" class="form-control" type="email" required />
+        </div>
+        <div id="phoneGroup" class="form-group" style="display:none;">
+          <label for="phone">Phone number</label>
+          <input id="phone" class="form-control" type="tel" placeholder="+1234567890" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" class="form-control" type="password" minlength="8" required />
+        </div>
+        <div class="checkbox">
+          <input id="terms" type="checkbox" required />
+          <label for="terms">I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a></label>
+        </div>
+        <div class="checkbox">
+          <input id="emailUpdates" type="checkbox" />
+          <label for="emailUpdates">I agree to receive email updates about features and tips</label>
+        </div>
+        <div class="checkbox">
+          <input id="smsUpdates" type="checkbox" />
+          <label for="smsUpdates">I agree to receive SMS updates; message/data rates may apply. Reply STOP to unsubscribe</label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top: .5rem;">
+          <span id="signupBtnText">Create account</span>
+          <span id="signupSpinner" class="spinner" style="display:none; width: 20px; height: 20px; border: 3px solid var(--light-sky); border-top-color: var(--sky-blue); border-radius: 50%;"></span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- OTP Modal -->
+  <div id="otpModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="otpTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="otpTitle">Verify your account</h2>
+        <button class="close-modal" aria-label="Close" onclick="closeModal('otp')">&times;</button>
+      </div>
+      <p class="muted" style="text-align:center; margin: 0 0 1rem;">We sent a verification code to <strong id="sentDestination"></strong></p>
+      <div style="background: var(--lighter-sky); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+        <p style="text-align:center; color: var(--dark-blue);">💡 <strong>Tip:</strong> If you leave this page, you can come back—your code will still work for a few minutes.</p>
+      </div>
+      <form id="otpForm" onsubmit="handleOTPVerification(event)">
+        <div class="otp-container">
+          <input class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+          <input class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+          <input class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+          <input class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+          <input class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+          <input class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          <span id="verifyBtnText">Verify Code</span>
+          <span id="verifySpinner" class="spinner" style="display:none; width: 20px; height: 20px; border: 3px solid var(--light-sky); border-top-color: var(--sky-blue); border-radius: 50%;"></span>
+        </button>
+      </form>
+      <div class="muted" style="text-align:center; margin-top: .75rem;">
+        <p style="margin:.25rem 0;">Didn't receive the code?</p>
+        <p style="margin:.25rem 0;"><a id="resendLink" class="resend-link" href="#" onclick="resendOTP(event)">Resend code <span id="resendTimer">(60s)</span></a></p>
+        <p style="margin:.25rem 0;"><a class="resend-link" href="#" onclick="switchVerificationMethod(event)">Send code by <span id="altMethod">SMS</span> instead</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastMessage"></span></div>
+
+  <script>
+    // Mobile menu
+    document.querySelector('.mobile-menu').addEventListener('click', () => {
+      document.querySelector('.nav-links').classList.toggle('active');
+    });
+
+    // Smooth scrolling & close mobile nav on click
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const href = a.getAttribute('href');
+        if (href && href !== '#') {
+          e.preventDefault();
+          const target = document.querySelector(href);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.querySelector('.nav-links').classList.remove('active');
+          }
+        }
+      });
+    });
+
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Modals
+    function openModal(type) {
+      document.getElementById(type + 'Modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(type) {
+      document.getElementById(type + 'Modal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    document.querySelectorAll('.modal').forEach(modal => {
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(modal.id.replace('Modal','')); });
+      modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(modal.id.replace('Modal','')); });
+    });
+
+    // Contact input toggle
+    function toggleContactInput() {
+      const method = document.getElementById('contactMethod').value;
+      const emailGroup = document.getElementById('emailGroup');
+      const phoneGroup = document.getElementById('phoneGroup');
+      if (method === 'email') {
+        emailGroup.style.display = 'block';
+        phoneGroup.style.display = 'none';
+        document.getElementById('email').required = true;
+        document.getElementById('phone').required = false;
+      } else {
+        emailGroup.style.display = 'none';
+        phoneGroup.style.display = 'block';
+        document.getElementById('email').required = false;
+        document.getElementById('phone').required = true;
+      }
+    }
+
+    // Toast
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toastMessage');
+      toast.className = 'toast show ' + (type === 'error' ? 'error' : '');
+      msg.textContent = message;
+      setTimeout(() => toast.classList.remove('show'), 5000);
+    }
+
+    // OTP inputs
+    document.querySelectorAll('.otp-input').forEach((input, index, inputs) => {
+      input.setAttribute('aria-label', `Digit ${index + 1} of verification code`);
+      input.addEventListener('input', function () { if (this.value && index < inputs.length - 1) inputs[index + 1].focus(); });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !this.value && index > 0) inputs[index - 1].focus(); });
+      input.addEventListener('paste', function (e) {
+        e.preventDefault();
+        const digits = e.clipboardData.getData('text').slice(0, 6).split('');
+        digits.forEach((d, i) => { if (i < inputs.length && /[0-9]/.test(d)) inputs[i].value = d; });
+        inputs[Math.min(digits.length - 1, inputs.length - 1)].focus();
+      });
+    });
+
+    // Simulated API calls
+    let resendTimer = null; let resendCountdown = 60;
+    function startResendTimer() {
+      const resendLink = document.getElementById('resendLink');
+      const timer = document.getElementById('resendTimer');
+      resendCountdown = 60; resendLink.classList.add('disabled');
+      timer.textContent = `(${resendCountdown}s)`;
+      resendTimer = setInterval(() => {
+        resendCountdown--; timer.textContent = `(${resendCountdown}s)`;
+        if (resendCountdown <= 0) { clearInterval(resendTimer); resendLink.classList.remove('disabled'); timer.textContent = ''; }
+      }, 1000);
+    }
+
+    function handleSignup(event) {
+      event.preventDefault();
+      const btnText = document.getElementById('signupBtnText');
+      const spinner = document.getElementById('signupSpinner');
+      btnText.style.display = 'none'; spinner.style.display = 'inline-block';
+      const method = document.getElementById('contactMethod').value;
+      const contact = method === 'email' ? document.getElementById('email').value : document.getElementById('phone').value;
+      setTimeout(() => {
+        btnText.style.display = 'inline'; spinner.style.display = 'none';
+        closeModal('signup');
+        document.getElementById('sentDestination').textContent = contact;
+        document.getElementById('altMethod').textContent = method === 'email' ? 'SMS' : 'email';
+        openModal('otp');
+        startResendTimer();
+        showToast(`Account created. We sent a code to ${contact}`);
+      }, 1200);
+    }
+
+    function handleOTPVerification(event) {
+      event.preventDefault();
+      const btnText = document.getElementById('verifyBtnText');
+      const spinner = document.getElementById('verifySpinner');
+      const otp = Array.from(document.querySelectorAll('.otp-input')).map(i => i.value).join('');
+      if (otp.length !== 6) return showToast('Please enter a valid 6‑digit code', 'error');
+      btnText.style.display = 'none'; spinner.style.display = 'inline-block';
+      setTimeout(() => {
+        btnText.style.display = 'inline'; spinner.style.display = 'none';
+        closeModal('otp'); showToast('Email verified successfully! Welcome to CKD Self‑Management.');
+        document.querySelectorAll('.otp-input').forEach(i => i.value = '');
+        document.getElementById('signupForm').reset();
+      }, 1000);
+    }
+
+    function resendOTP(e) {
+      e.preventDefault();
+      const link = document.getElementById('resendLink');
+      if (link.classList.contains('disabled')) return;
+      showToast('Verification code resent successfully');
+      startResendTimer();
+    }
+
+    function switchVerificationMethod(e) {
+      e.preventDefault();
+      const alt = document.getElementById('altMethod').textContent === 'SMS' ? 'SMS' : 'email';
+      const newDest = alt === 'SMS' ? '+1 (555) 123‑4567' : 'user@example.com';
+      document.getElementById('sentDestination').textContent = newDest;
+      document.getElementById('altMethod').textContent = alt === 'SMS' ? 'email' : 'SMS';
+      showToast(`Verification code sent via ${alt}`); startResendTimer();
+    }
+  </script>
+</body>
+</html>
